@@ -2,8 +2,7 @@
 # =============================================================
 # Project : Banking Transaction Management System
 # File    : banking_system.py
-# Description: Streamlit user interface for the educational
-#              banking system.
+# Purpose : Streamlit frontend
 # =============================================================
 
 import streamlit as st
@@ -11,58 +10,68 @@ from bank import Bank
 
 
 # =============================================================
-# 1. INITIALIZE SESSION STATE
+# 1. PAGE CONFIGURATION
 # =============================================================
 
-# Store the recently registered customer ID.
-if "registered_customer_id" not in st.session_state:
-    st.session_state.registered_customer_id = None
+st.set_page_config(
+    page_title="Smart Banking System",
+    page_icon="🏦",
+    layout="wide"
+)
 
-# Store the currently selected module.
+
+# =============================================================
+# 2. SESSION STATE
+# =============================================================
+
 if "module_menu" not in st.session_state:
     st.session_state.module_menu = "Home"
 
-# Store the next module to navigate to.
-if "next_module" not in st.session_state:
-    st.session_state.next_module = None
+if "registered_customer_id" not in st.session_state:
+    st.session_state.registered_customer_id = None
+
+if "last_account_number" not in st.session_state:
+    st.session_state.last_account_number = None
 
 
 # =============================================================
-# 2. MODULE NAVIGATION FUNCTIONS
+# 3. NAVIGATION FUNCTION
 # =============================================================
 
-# Navigate to Account Creation after successful registration.
-def go_to_account_creation():
-    st.session_state.next_module = "Account Creation"
+def go_to_module(module_name):
 
-
-# Apply pending navigation.
-if st.session_state.next_module is not None:
-    st.session_state.module_menu = st.session_state.next_module
-    st.session_state.next_module = None
+    st.session_state.module_menu = module_name
 
 
 # =============================================================
-# 3. INITIALIZE BANK OBJECT
+# 4. INITIALIZE BANK
 # =============================================================
 
-# Load the banking data when the application starts.
 try:
+
     if "bank" not in st.session_state:
         st.session_state.bank = Bank()
 
     bank = st.session_state.bank
 
-except (ValueError, OSError, UnicodeError, RuntimeError) as err:
-    st.error(f"Cannot load banking data: {err}")
+    # Load the latest saved banking records.
+    bank.refresh()
+
+except (ValueError, OSError, UnicodeError, RuntimeError) as error:
+
+    st.error(f"Unable to load banking data: {error}")
     st.stop()
 
 
 # =============================================================
-# 4. APPLICATION TITLE AND SIDEBAR
+# 5. SIDEBAR NAVIGATION
 # =============================================================
 
-st.title("🏦 Banking Transaction Management System")
+st.sidebar.title("🏦 Smart Banking")
+
+st.sidebar.caption(
+    "Banking Management System"
+)
 
 menu = [
     "Home",
@@ -83,443 +92,961 @@ choice = st.sidebar.selectbox(
     key="module_menu"
 )
 
+st.sidebar.divider()
+
+st.sidebar.info(
+    "Minimum opening balance: ₹1,000.00\n\n"
+    "Minimum running balance: ₹1,000.00"
+)
+
+st.sidebar.caption(
+    "Developed using Python and Streamlit"
+)
+
 
 # =============================================================
-# 5. HOME
+# 6. HOME DASHBOARD
 # =============================================================
-
 
 if choice == "Home":
 
-    st.subheader("🏦 Welcome to Banking Transaction Management System")
+    st.title("🏦 Smart Banking System")
 
-    st.write(
-        "Manage customers, bank accounts, transactions, "
-        "and transaction history in one place."
+    st.caption(
+        "Welcome to your banking management dashboard. "
+        "Manage customers, accounts and transactions easily."
+    )
+
+    st.divider()
+
+    # ---------------------------------------------------------
+    # BANKING SERVICES
+    # ---------------------------------------------------------
+
+    st.subheader("💳 Banking Services")
+
+    st.caption(
+        "Choose a service to manage your banking operations."
+    )
+
+    col1, col2 = st.columns(2)
+
+    # LEFT COLUMN
+    with col1:
+
+        with st.container(border=True):
+
+            st.subheader("👤 Customer Registration")
+
+            st.caption(
+                "Register customers using their personal details."
+            )
+
+            st.button(
+                "Register Customer",
+                key="home_register",
+                use_container_width=True,
+                on_click=go_to_module,
+                args=("Customer Registration",)
+            )
+
+        with st.container(border=True):
+
+            st.subheader("🏦 Account Creation")
+
+            st.caption(
+                "Create Savings and Current bank accounts."
+            )
+
+            st.button(
+                "Create Account",
+                key="home_create",
+                use_container_width=True,
+                on_click=go_to_module,
+                args=("Account Creation",)
+            )
+
+        with st.container(border=True):
+
+            st.subheader("💰 Deposit Money")
+
+            st.caption(
+                "Deposit money into an active bank account."
+            )
+
+            st.button(
+                "Make Deposit",
+                key="home_deposit",
+                use_container_width=True,
+                on_click=go_to_module,
+                args=("Deposit",)
+            )
+
+        with st.container(border=True):
+
+            st.subheader("💸 Withdrawal")
+
+            st.caption(
+                "Withdraw money while maintaining "
+                "the minimum balance."
+            )
+
+            st.button(
+                "Withdraw Money",
+                key="home_withdraw",
+                use_container_width=True,
+                on_click=go_to_module,
+                args=("Withdrawal",)
+            )
+
+    # RIGHT COLUMN
+    with col2:
+
+        with st.container(border=True):
+
+            st.subheader("🔄 Fund Transfer")
+
+            st.caption(
+                "Transfer funds between active accounts."
+            )
+
+            st.button(
+                "Transfer Funds",
+                key="home_transfer",
+                use_container_width=True,
+                on_click=go_to_module,
+                args=("Fund Transfer",)
+            )
+
+        with st.container(border=True):
+
+            st.subheader("💳 Balance Enquiry")
+
+            st.caption(
+                "Check the available balance of an account."
+            )
+
+            st.button(
+                "Check Balance",
+                key="home_balance",
+                use_container_width=True,
+                on_click=go_to_module,
+                args=("Balance Enquiry",)
+            )
+
+        with st.container(border=True):
+
+            st.subheader("📜 Transaction History")
+
+            st.caption(
+                "View account transaction records."
+            )
+
+            st.button(
+                "View Transactions",
+                key="home_history",
+                use_container_width=True,
+                on_click=go_to_module,
+                args=("Transaction History",)
+            )
+
+        with st.container(border=True):
+
+            st.subheader("🔒 Account Closure")
+
+            st.caption(
+                "Close an account with simulated settlement."
+            )
+
+            st.button(
+                "Close Account",
+                key="home_close",
+                use_container_width=True,
+                on_click=go_to_module,
+                args=("Account Closure",)
+            )
+
+    st.divider()
+
+    # ---------------------------------------------------------
+    # BANKING RULES
+    # ---------------------------------------------------------
+
+    st.subheader("📌 Important Banking Rules")
+
+    st.info(
+        "Minimum opening balance: ₹1,000.00"
     )
 
     st.info(
-        "Minimum opening and running balance: "
-        "₹1,000.00 for Savings and Current accounts."
-    )
-
-    st.markdown("### 📌 Available Features")
-
-    st.write("👤 **1. Customer Registration**")
-    st.write("Register new customers with name, phone number, and email.")
-
-    st.write("🏦 **2. Account Creation**")
-    st.write("Create Savings or Current accounts for registered customers.")
-
-    st.write("💰 **3. Deposit Money**")
-    st.write("Deposit money into an active bank account.")
-
-    st.write("💸 **4. Withdraw Money**")
-    st.write("Withdraw money while maintaining the minimum balance.")
-
-    st.write("🔄 **5. Fund Transfer**")
-    st.write("Transfer money securely between active bank accounts.")
-
-    st.write("💳 **6. Balance Enquiry**")
-    st.write("Check the available balance of an active account.")
-
-    st.write("✅ **7. Minimum Balance Validation**")
-    st.write("Verify that the required minimum balance is maintained.")
-
-    st.write("📜 **8. Transaction History**")
-    st.write("View transaction records of active and closed accounts.")
-
-    st.write("🔒 **9. Account Closure**")
-    st.write("Close an active account with a simulated balance settlement.")
-
-    st.markdown("---")
-
-    st.success(
-        "✅ Select a module from the sidebar to get started!"
+        "Minimum running balance: ₹1,000.00"
     )
 
     st.caption(
-        "This application is an educational banking simulation "
-        "developed using Python, OOP, Streamlit, and TXT file storage."
+        "Educational banking application developed using "
+        "Python, OOP, Streamlit and TXT storage."
+    )
+
+    st.divider()
+
+    st.caption(
+        "Banking Transaction Management System | Python Project"
     )
 
 
 # =============================================================
-# 6. CUSTOMER REGISTRATION
-# Correction 1: Fix invalid registration crash
+# 7. CUSTOMER REGISTRATION
 # =============================================================
 
 elif choice == "Customer Registration":
 
-    st.subheader("Customer Registration")
+    st.title("👤 Customer Registration")
 
-    with st.form("reg_form"):
+    st.caption(
+        "Register a new customer in the banking system."
+    )
 
-        name = st.text_input("Full Name")
-        phone = st.text_input("Phone Number")
-        email = st.text_input("Email Address")
+    with st.form("customer_registration_form"):
 
-        submitted = st.form_submit_button("Register")
+        name = st.text_input(
+            "Full Name",
+            placeholder="Enter customer name"
+        )
+
+        phone = st.text_input(
+            "Phone Number",
+            placeholder="Enter phone number"
+        )
+
+        email = st.text_input(
+            "Email Address",
+            placeholder="Enter email address"
+        )
+
+        submitted = st.form_submit_button(
+            "Register Customer",
+            type="primary"
+        )
 
     if submitted:
 
-        # Clear the previous registration result before
-        # processing a new registration.
-        st.session_state.registered_customer_id = None
-
         try:
-            # Backend validates customer information.
-            cust = bank.register_customer(name, phone, email)
 
-        except (ValueError, OSError, UnicodeError, RuntimeError) as err:
+            customer = bank.register_customer(
+                name,
+                phone,
+                email
+            )
 
-            st.error(f"Registration failed: {err}")
+        except (ValueError, OSError, UnicodeError, RuntimeError) as error:
+
+            st.error(f"Registration failed: {error}")
 
         else:
 
-            # Store the customer ID only after success.
-            st.session_state.registered_customer_id = cust.customer_id
+            st.session_state.registered_customer_id = (
+                customer.customer_id
+            )
 
-            st.success("Customer registered successfully!")
+            st.success(
+                "Customer registered successfully!"
+            )
 
-            # Display customer details only after successful registration.
-            st.write(f"**ID:** {cust.customer_id}")
-            st.write(f"**Name:** {cust.name}")
-            st.write(f"**Phone:** {cust.get_phone()}")
-            st.write(f"**Email:** {cust.get_email()}")
+            st.subheader("Customer Details")
 
-    # Show the proceed button only for a valid registration.
+            col1, col2 = st.columns(2)
+
+            with col1:
+
+                st.write(
+                    "**Customer ID:**",
+                    customer.customer_id
+                )
+
+                st.write(
+                    "**Customer Name:**",
+                    customer.name
+                )
+
+            with col2:
+
+                st.write(
+                    "**Phone Number:**",
+                    customer.get_phone()
+                )
+
+                st.write(
+                    "**Email Address:**",
+                    customer.get_email()
+                )
+
+    registered_id = st.session_state.registered_customer_id
+
     if (
-        st.session_state.registered_customer_id is not None
-        and st.session_state.registered_customer_id in bank.get_customer_ids()
+        registered_id is not None
+        and registered_id in bank.get_customer_ids()
     ):
 
+        st.divider()
+
         st.button(
-            "Proceed to Account Creation",
-            on_click=go_to_account_creation
+            "➡️ Proceed to Account Creation",
+            on_click=go_to_module,
+            args=("Account Creation",),
+            type="primary",
+            key="proceed_account_creation"
         )
 
 
 # =============================================================
-# 7. ACCOUNT CREATION
-# Correction 9: Display generated account number
+# 8. ACCOUNT CREATION
 # =============================================================
 
 elif choice == "Account Creation":
 
-    st.subheader("Account Creation")
+    st.title("🏦 Account Creation")
 
-    # Retrieve available customer IDs.
-    cust_ids = bank.get_customer_ids()
+    st.caption(
+        "Create a Savings or Current account for a customer."
+    )
 
-    if not cust_ids:
+    customer_ids = bank.get_customer_ids()
 
-        st.warning("No customers found. Register a customer first.")
+    if not customer_ids:
+
+        st.warning(
+            "No customers found. Please register a customer first."
+        )
+
+        st.button(
+            "Register Customer",
+            on_click=go_to_module,
+            args=("Customer Registration",),
+            key="create_register_navigation"
+        )
 
     else:
 
-        # Select the recently registered customer by default.
-        default_idx = (
-            cust_ids.index(st.session_state.registered_customer_id)
-            if st.session_state.registered_customer_id in cust_ids
-            else 0
+        default_index = 0
+
+        registered_id = st.session_state.registered_customer_id
+
+        if registered_id in customer_ids:
+
+            default_index = customer_ids.index(registered_id)
+
+        customer_id = st.selectbox(
+            "Select Customer ID",
+            customer_ids,
+            index=default_index,
+            key="create_customer"
         )
 
-        cust_id = st.selectbox(
-            "Customer ID",
-            cust_ids,
-            index=default_idx
+        try:
+
+            customer_details = bank.get_customer_details(
+                customer_id
+            )
+
+            st.write("### Selected Customer")
+
+            st.write(customer_details)
+
+        except (ValueError, OSError, UnicodeError, RuntimeError) as error:
+
+            st.error(f"Unable to load customer details: {error}")
+
+        account_type = st.selectbox(
+            "Select Account Type",
+            [
+                "Savings Account",
+                "Current Account"
+            ],
+            key="create_account_type"
         )
 
-        acc_type = st.selectbox(
-            "Account Type",
-            ["Savings Account", "Current Account"]
-        )
-
-        # Minimum opening balance is ₹1,000.
-        opening_amt = st.number_input(
+        opening_amount = st.number_input(
             "Initial Deposit (₹)",
             min_value=1000.0,
             value=1000.0,
-            step=100.0
+            step=500.0,
+            key="opening_amount"
         )
 
-        if st.button("Create Account"):
+        if st.button(
+            "Create Account",
+            type="primary",
+            key="create_account_button"
+        ):
 
             try:
 
-                acc = bank.create_account(
-                    cust_id,
-                    acc_type,
-                    opening_amt
+                account = bank.create_account(
+                    customer_id,
+                    account_type,
+                    opening_amount
                 )
 
-            except (ValueError, OSError, UnicodeError, RuntimeError) as err:
+            except (ValueError, OSError, UnicodeError, RuntimeError) as error:
 
-                st.error(f"Account creation failed: {err}")
+                st.error(f"Account creation failed: {error}")
 
             else:
 
-                # Display account details only after successful creation.
-                st.success("Account created successfully!")
+                st.session_state.last_account_number = (
+                    account.account_number
+                )
 
-                st.write(f"**Account Number:** {acc.account_number}")
-                st.write(f"**Customer ID:** {cust_id}")
-                st.write(f"**Account Type:** {acc.account_type}")
-                st.write(f"**Balance:** ₹{acc.get_balance():.2f}")
+                st.success(
+                    "Account created successfully!"
+                )
 
+                st.subheader("New Account Details")
+
+                st.write(
+                    "**Account Number:**",
+                    account.account_number
+                )
+
+                st.write(
+                    "**Customer ID:**",
+                    account.customer_id
+                )
+
+                st.write(
+                    "**Account Type:**",
+                    account.account_type
+                )
+
+                st.metric(
+                    "Opening Balance",
+                    f"₹{account.get_balance():,.2f}"
+                )
 
 
 # =============================================================
-# 8. DEPOSIT / WITHDRAWAL / BALANCE ENQUIRY /
-#    MINIMUM BALANCE VALIDATION
+# 9. DEPOSIT
 # =============================================================
 
-elif choice in (
-    "Deposit",
-    "Withdrawal",
-    "Balance Enquiry",
-    "Minimum Balance Validation"
-):
+elif choice == "Deposit":
 
-    st.subheader(choice)
+    st.title("💰 Deposit Money")
 
-    # Retrieve active account numbers through the backend.
-    acc_ids = bank.get_active_account_ids()
+    st.caption(
+        "Deposit money into an active bank account."
+    )
 
-    if not acc_ids:
+    account_ids = bank.get_active_account_ids()
+
+    if not account_ids:
 
         st.warning("No active accounts available.")
 
     else:
 
-        acc_no = st.selectbox(
-            "Select Active Account",
-            acc_ids
+        account_number = st.selectbox(
+            "Select Account Number",
+            account_ids,
+            key="deposit_account"
         )
 
-        if choice == "Balance Enquiry":
+        amount = st.number_input(
+            "Deposit Amount (₹)",
+            min_value=0.0,
+            value=100.0,
+            step=100.0,
+             key=f"deposit_amount_{account_number}"
+        )
 
-            # Retrieve account details using the backend method.
-            details = bank.get_account_details(acc_no)
-            bal = details["Balance"]
+        if st.button(
+            "Deposit Money",
+            type="primary",
+            key="deposit_button"
+        ):
 
-            st.info(
-                f"Balance for Account {acc_no}: **₹{bal:.2f}**"
-            )
+            try:
 
-        elif choice == "Minimum Balance Validation":
+                new_balance = bank.deposit(
+                    account_number,
+                    amount
+                )
 
-            # Retrieve the current balance.
-            details = bank.get_account_details(acc_no)
-            bal = details["Balance"]
+            except (ValueError, OSError, UnicodeError, RuntimeError) as error:
 
-            st.write("Required minimum balance: **₹1,000.00**")
-            st.write(f"Current balance: **₹{bal:.2f}**")
+                st.error(f"Deposit failed: {error}")
 
-            if bal >= 1000:
-                st.success("Minimum balance requirement is met.")
             else:
-                st.error("Balance is below ₹1,000.00.")
 
-        else:
+                st.success(
+                    "Deposit completed successfully!"
+                )
 
-            # Amount input for deposit and withdrawal.
-            amt = st.number_input(
-                "Amount (₹)",
-                min_value=0.1,
-                value=100.0,
-                step=50.0
-            )
-
-            btn_text = (
-                "Deposit"
-                if choice == "Deposit"
-                else "Withdraw"
-            )
-
-            if st.button(btn_text):
-
-                try:
-
-                    if choice == "Deposit":
-                        new_bal = bank.deposit(acc_no, amt)
-                    else:
-                        new_bal = bank.withdraw(acc_no, amt)
-
-                except (ValueError, OSError, UnicodeError, RuntimeError) as err:
-                    st.error(f"Action failed: {err}")
-
-                else:
-                    st.success(
-                        f"Transaction completed! "
-                        f"New Balance: **₹{new_bal:.2f}**"
-                    )
+                st.metric(
+                    "Updated Balance",
+                    f"₹{new_balance:,.2f}"
+                )
 
 
 # =============================================================
-# 9. FUND TRANSFER
+# 10. WITHDRAWAL
+# =============================================================
+
+elif choice == "Withdrawal":
+
+    st.title("💸 Withdraw Money")
+
+    st.caption(
+        "Withdraw money from an active bank account."
+    )
+
+    account_ids = bank.get_active_account_ids()
+
+    if not account_ids:
+
+        st.warning("No active accounts available.")
+
+    else:
+
+        account_number = st.selectbox(
+            "Select Account Number",
+            account_ids,
+            key="withdraw_account"
+        )
+
+        amount = st.number_input(
+            "Withdrawal Amount (₹)",
+            min_value=0.0,
+            value=100.0,
+            step=100.0,
+           key=f"withdraw_amount_{account_number}"
+        )
+
+        if st.button(
+            "Withdraw Money",
+            type="primary",
+            key="withdraw_button"
+        ):
+
+            try:
+
+                new_balance = bank.withdraw(
+                    account_number,
+                    amount
+                )
+
+            except (ValueError, OSError, UnicodeError, RuntimeError) as error:
+
+                st.error(f"Withdrawal failed: {error}")
+
+            else:
+
+                st.success(
+                    "Withdrawal completed successfully!"
+                )
+
+                st.metric(
+                    "Updated Balance",
+                    f"₹{new_balance:,.2f}"
+                )
+
+
+# =============================================================
+# 11. FUND TRANSFER
 # =============================================================
 
 elif choice == "Fund Transfer":
 
-    st.subheader("Fund Transfer")
+    st.title("🔄 Fund Transfer")
 
-    # Retrieve only active accounts.
-    acc_ids = bank.get_active_account_ids()
+    st.caption(
+        "Transfer money between two active bank accounts."
+    )
 
-    if len(acc_ids) < 2:
+    account_ids = bank.get_active_account_ids()
+
+    if len(account_ids) < 2:
 
         st.warning(
-            "You need at least two active accounts "
-            "to transfer funds."
+            "At least two active accounts are required."
         )
 
     else:
 
         sender = st.selectbox(
             "Sender Account",
-            acc_ids,
-            key="xfer_sender"
+            account_ids,
+            key="sender_account"
         )
 
-        # Exclude the sender from receiver options.
-        receivers = [
+        receiver_options = [
             account
-            for account in acc_ids
+            for account in account_ids
             if account != sender
         ]
 
         receiver = st.selectbox(
             "Receiver Account",
-            receivers,
-            key="xfer_receiver"
+            receiver_options,
+            key=f"receiver_account_{sender}"
         )
 
-        amt = st.number_input(
+        amount = st.number_input(
             "Transfer Amount (₹)",
             min_value=0.0,
             value=100.0,
-            step=50.0
+            step=100.0,
+            key=f"transfer_amount_{sender}_{receiver}"
         )
 
-        if st.button("Transfer"):
+        if st.button(
+            "Transfer Money",
+            type="primary",
+            key="transfer_button"
+        ):
 
             try:
 
-                bank.transfer_funds(
+                reference = bank.transfer_funds(
                     sender,
                     receiver,
-                    amt
+                    amount
                 )
 
-            except (ValueError, OSError, UnicodeError, RuntimeError) as err:
-                st.error(f"Transfer failed: {err}")
+                sender_balance = bank.get_account_details(
+                    sender
+                )["Balance"]
+
+                receiver_balance = bank.get_account_details(
+                    receiver
+                )["Balance"]
+
+            except (ValueError, OSError, UnicodeError, RuntimeError) as error:
+
+                st.error(f"Transfer failed: {error}")
 
             else:
-                st.success("Transfer completed successfully!")
+
+                st.success(
+                    "Fund transfer completed successfully!"
+                )
+
+                st.write(
+                    "**Transaction Reference:**",
+                    reference
+                )
+
+                col1, col2 = st.columns(2)
+
+                with col1:
+
+                    st.metric(
+                        "Sender Balance",
+                        f"₹{sender_balance:,.2f}"
+                    )
+
+                with col2:
+
+                    st.metric(
+                        "Receiver Balance",
+                        f"₹{receiver_balance:,.2f}"
+                    )
 
 
 # =============================================================
-# 10. TRANSACTION HISTORY
+# 12. BALANCE ENQUIRY
+# =============================================================
+
+elif choice == "Balance Enquiry":
+
+    st.title("💳 Balance Enquiry")
+
+    st.caption(
+        "Check the available balance of a bank account."
+    )
+
+    account_ids = bank.get_active_account_ids()
+
+    if not account_ids:
+
+        st.warning("No active accounts available.")
+
+    else:
+
+        account_number = st.selectbox(
+            "Select Account Number",
+            account_ids,
+            key="balance_account"
+        )
+
+        if st.button(
+            "Check Balance",
+            type="primary",
+            key="balance_button"
+        ):
+
+            try:
+
+                details = bank.get_account_details(
+                    account_number
+                )
+
+            except (ValueError, OSError, UnicodeError, RuntimeError) as error:
+
+                st.error(f"Balance enquiry failed: {error}")
+
+            else:
+
+                st.success("Account details retrieved successfully.")
+
+                st.write("### Account Information")
+
+                st.write(details)
+
+                st.metric(
+                    "Available Balance",
+                    f"₹{details['Balance']:,.2f}"
+                )
+
+
+# =============================================================
+# 13. MINIMUM BALANCE VALIDATION
+# =============================================================
+
+elif choice == "Minimum Balance Validation":
+
+    st.title("✅ Minimum Balance Validation")
+
+    st.caption(
+        "Verify whether an account maintains the required "
+        "minimum balance."
+    )
+
+    account_ids = bank.get_active_account_ids()
+
+    if not account_ids:
+
+        st.warning("No active accounts available.")
+
+    else:
+
+        account_number = st.selectbox(
+            "Select Account",
+            account_ids,
+            key="minimum_account"
+        )
+
+        if st.button(
+            "Validate Balance",
+            type="primary",
+            key="minimum_button"
+        ):
+
+            try:
+
+                details = bank.get_account_details(
+                    account_number
+                )
+
+                balance = details["Balance"]
+
+            except (ValueError, OSError, UnicodeError, RuntimeError) as error:
+
+                st.error(f"Validation failed: {error}")
+
+            else:
+
+                st.write(
+                    "**Required Minimum Balance:** ₹1,000.00"
+                )
+
+                st.metric(
+                    "Current Balance",
+                    f"₹{balance:,.2f}"
+                )
+
+                if balance >= 1000:
+
+                    st.success(
+                        "Minimum balance requirement is satisfied."
+                    )
+
+                else:
+
+                    st.error(
+                        "Account balance is below ₹1,000."
+                    )
+
+
+# =============================================================
+# 14. TRANSACTION HISTORY
 # =============================================================
 
 elif choice == "Transaction History":
 
-    st.subheader("Transaction History")
+    st.title("📜 Transaction History")
 
-    # Retrieve active and closed account numbers.
-    all_accs = bank.get_all_account_ids()
+    st.caption(
+        "View the transaction records of an account."
+    )
 
-    if not all_accs:
+    account_ids = bank.get_all_account_ids()
+
+    if not account_ids:
 
         st.warning("No accounts available.")
 
     else:
 
-        acc_no = st.selectbox(
-            "Select Account (Active or Closed)",
-            all_accs
+        account_number = st.selectbox(
+            "Select Account Number",
+            account_ids,
+            key="history_account"
         )
 
-        try:
+        if st.button(
+            "View Transaction History",
+            type="primary",
+            key="history_button"
+        ):
 
-            # Retrieve history and account status.
-            history, status = bank.get_transaction_history(acc_no)
+            try:
 
-        except (ValueError, OSError, UnicodeError, RuntimeError) as err:
-            st.error(f"Could not retrieve history: {err}")
+                history, status = bank.get_transaction_history(
+                    account_number
+                )
 
-        else:
+            except (ValueError, OSError, UnicodeError, RuntimeError) as error:
 
-            st.write(
-                f"**Account Status:** {status} (Read-only)"
-            )
-
-            if not history:
-
-                st.info("No transactions found.")
+                st.error(f"Unable to retrieve history: {error}")
 
             else:
 
-                # Display transactions in stored order.
-                for row in history:
-                    st.write(f"- {row}")
+                st.write(
+                    f"**Account Status:** {status}"
+                )
+
+                if history:
+
+                    st.subheader("Transaction Records")
+
+                    for index, transaction in enumerate(
+                        history,
+                        start=1
+                    ):
+
+                        with st.container(border=True):
+
+                            st.write(
+                                f"**Transaction {index}**"
+                            )
+
+                            st.write(transaction)
+
+                else:
+
+                    st.info(
+                        "No transactions found for this account."
+                    )
 
 
 # =============================================================
-# 11. ACCOUNT CLOSURE
+# 15. ACCOUNT CLOSURE
 # =============================================================
 
 elif choice == "Account Closure":
 
-    st.subheader("Account Closure")
+    st.title("🔒 Account Closure")
 
-    # Retrieve only active accounts.
-    acc_ids = bank.get_active_account_ids()
+    st.caption(
+        "Close an active account and process its simulated settlement."
+    )
 
-    if not acc_ids:
+    account_ids = bank.get_active_account_ids()
 
-        st.warning("No active accounts available to close.")
+    if not account_ids:
+
+        st.warning(
+            "No active accounts available to close."
+        )
 
     else:
 
-        acc_no = st.selectbox(
-            "Select Active Account to Close",
-            acc_ids
+        account_number = st.selectbox(
+            "Select Account to Close",
+            account_ids,
+            key="close_account"
         )
 
-        # Require explicit confirmation.
-        confirm = st.checkbox(
-            "I confirm closing this account "
-            "(balance will be settled as simulated payout)."
+        try:
+
+            details = bank.get_account_details(
+                account_number
+            )
+
+            st.write("### Account Details")
+
+            st.write(details)
+
+        except (ValueError, OSError, UnicodeError, RuntimeError) as error:
+
+            st.error(f"Unable to load account details: {error}")
+
+        st.warning(
+            "Closing an account will move its remaining "
+            "balance into a simulated settlement."
         )
 
-        if st.button("Close Account"):
+        confirmation = st.checkbox(
+            "I confirm that I want to close this account.",
+            key="close_confirmation"
+        )
 
-            if not confirm:
+        if st.button(
+            "Close Account",
+            type="primary",
+            key="close_button"
+        ):
 
-                st.warning(
-                    "Please tick the confirmation box first."
+            if not confirmation:
+
+                st.error(
+                    "Please confirm before closing the account."
                 )
 
             else:
 
                 try:
 
-                    settled = bank.close_account(acc_no)
+                    settlement = bank.close_account(
+                        account_number
+                    )
 
-                except (ValueError, OSError, UnicodeError, RuntimeError) as err:
-                    st.error(f"Could not close account: {err}")
+                except (ValueError, OSError, UnicodeError, RuntimeError) as error:
+
+                    st.error(f"Account closure failed: {error}")
 
                 else:
 
                     st.success(
-                        f"Account {acc_no} closed successfully. "
-                        f"Simulated payout settled: **₹{settled:.2f}**"
+                        "Account closed successfully!"
+                    )
+
+                    st.write(
+                        "**Closed Account Number:**",
+                        account_number
+                    )
+
+                    st.metric(
+                        "Simulated Settlement Amount",
+                        f"₹{settlement:,.2f}"
                     )
 
                     st.info(
-                        "The settlement is a simulated payout "
-                        "for this educational banking project."
+                        "This is a simulated settlement "
+                        "for an educational banking project."
                     )
+
+
+# =============================================================
+# END OF APPLICATION
+# =============================================================
